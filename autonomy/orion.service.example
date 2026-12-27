@@ -1,0 +1,40 @@
+# autonomy/orion.service.example
+#
+# Exemplo de unit file systemd para rodar o Orion como serviço.
+#
+# Instalação:
+#   1. Edite os caminhos abaixo (WorkingDirectory, ExecStart, User)
+#   2. sudo cp orion.service.example /etc/systemd/system/orion.service
+#   3. sudo systemctl daemon-reload
+#   4. sudo systemctl enable orion
+#   5. sudo systemctl start orion
+#
+# Logs:
+#   journalctl -u orion -f
+#
+# Status:
+#   systemctl status orion
+
+[Unit]
+Description=Orion Cognitive OS Daemon
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/path/to/orion
+ExecStart=/usr/bin/python3 -m autonomy.daemon
+Restart=on-failure
+RestartSec=10
+
+# Variáveis de ambiente (API keys, etc.)
+Environment=ANTHROPIC_API_KEY=sk-ant-...
+Environment=OPENAI_API_KEY=sk-...
+Environment=ORION_AUTONOMY_LEVEL=semi_autonomous
+
+# Logs vão para journald automaticamente
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

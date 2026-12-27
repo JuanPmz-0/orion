@@ -1,0 +1,112 @@
+# ╔══════════════════════════════════════════════════════════╗
+# ║            ÓRION — Default Configuration                ║
+# ║  Copy to orion.yaml and edit. Values here override      ║
+# ║  all defaults. Environment vars take highest priority.  ║
+# ╚══════════════════════════════════════════════════════════╝
+
+version: "0.3.0"
+environment: development
+debug: false
+
+# ── Language Model ────────────────────────────────────────
+llm:
+  provider: anthropic          # anthropic | openai | ollama | lmstudio | groq
+  model: claude-opus-4-5
+  # api_key: set via ANTHROPIC_API_KEY env var (never commit keys)
+  temperature: 0.2
+  max_tokens: 8192
+  timeout_seconds: 60
+  max_retries: 3
+
+  # Reasoning model: used for planning & decomposition (heavier)
+  reasoning_model: claude-opus-4-5
+  # Fast model: used for classification, routing, quick decisions
+  fast_model: claude-haiku-4-5
+
+# For local models via Ollama (set provider: ollama):
+# llm:
+#   provider: ollama
+#   model: llama3.1:8b
+#   base_url: http://localhost:11434
+
+# ── Memory ────────────────────────────────────────────────
+memory:
+  backend: hybrid              # sqlite | chroma | hybrid
+  db_path: data/memory.db
+  vector_db_path: data/vectors
+  short_term_ttl_seconds: 3600
+  episodic_max_entries: 10000
+  enable_auto_consolidation: true
+  consolidation_interval_minutes: 30
+
+# ── Security & Autonomy ───────────────────────────────────
+security:
+  # assisted | semi_autonomous | supervised | advanced
+  # "supervised" (padrão): ações de risco alto (shell, etc.) pedem confirmação.
+  # "advanced" = modo admin: executa tudo sem perguntar. Só use sabendo o que faz,
+  # de preferência dentro de um container/VM (ver AUDITORIA.md).
+  autonomy_level: supervised
+
+  # Tools que SEMPRE exigem confirmação, em qualquer nível de autonomia.
+  # Conteúdo sensível é bloqueado à parte, incondicionalmente, em security_manager.py.
+  require_confirmation_for:
+    - sales.send_batch
+    - sales.followups
+    - system.format
+    - system.run_command
+    - code.run_command
+    - files.delete
+
+  # Execução de comandos: só estes executáveis, sem shell, dentro do workspace,
+  # sem variáveis de ambiente com cara de segredo. Para voltar ao shell livre:
+  # allow_unrestricted_shell: true   (modo admin, sem proteção)
+  # workspace_dir: workspace
+  # allowed_commands: [python, git, ls, ...]
+  allow_unrestricted_shell: false
+
+  sandbox_enabled: true        # Redirect FS writes to /tmp/orion_sandbox/ during dev
+  max_consecutive_auto_actions: 10
+  allow_internet_access: true
+  blocked_domains: []
+
+# ── Observer ──────────────────────────────────────────────
+observer:
+  screenshot_interval_seconds: 0    # 0 = disabled; set to 5+ to auto-capture
+  enable_ocr: false                 # Requires: pip install pytesseract pillow
+  enable_process_monitoring: false
+  enable_filesystem_watching: false
+  # Add only the directories that the user explicitly authorizes Orion to watch.
+  watched_paths: []
+  screenshot_retention_count: 10
+
+# ── Conectores externos (Ponto 2 — WhatsApp/Telegram/Instagram) ───────
+# Habilite apenas os que for usar. Cada um é independente.
+# connectors:
+#
+#   telegram:
+#     enabled: false
+#     token: "123456:ABC-DEF..."   # Obter em @BotFather no Telegram
+#     parse_mode: "Markdown"       # ou vazio para texto puro
+#     polling_timeout: 30
+#     # allowed_users: ["123456789"]  # deixe vazio para aceitar todos
+#
+#   whatsapp:
+#     enabled: false
+#     token: "EAAxxxxxxx"          # Token de acesso permanente da Meta
+#     phone_number_id: "123456"    # ID do número no Meta Developers
+#     verify_token: "meu-token"    # Você define, precisa ser o mesmo no painel Meta
+#     webhook_port: 7075
+#
+#   instagram:
+#     enabled: false
+#     token: "EAAxxxxxxx"          # Token de página (long-lived)
+#     ig_account_id: "987654"      # ID da conta Instagram Business
+#     verify_token: "meu-token-ig"
+#     webhook_port: 7076
+
+# API REST/WebSocket. Por padrão só escuta em 127.0.0.1 (apenas este PC).
+# Para usar pelo celular na mesma rede: host "0.0.0.0" E um token forte (obrigatório,
+# senão a API se recusa a iniciar). Gere um com: python -c "import secrets; print(secrets.token_urlsafe(32))"
+# api:
+#   host: "127.0.0.1"
+#   token: ""

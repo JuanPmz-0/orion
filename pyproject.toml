@@ -1,0 +1,120 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orion-agi"
+version = "0.3.0"
+description = "Órion — Autonomous Cognitive Operating System"
+requires-python = ">=3.11"
+
+# ── Core (required) ──────────────────────────────────────────────────────────
+dependencies = [
+    # Configuration & validation
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "PyYAML>=6.0",
+
+    # Async HTTP — LLM API calls, browser tools
+    "httpx>=0.27",
+
+    # Rich terminal output (optional but recommended)
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+
+# ── Recommended (install for full functionality) ──────────────────────────────
+recommended = [
+    # System monitoring
+    "psutil>=5.9",
+
+    # Vector database for semantic memory
+    "chromadb>=0.5",
+
+    # Sentence embeddings for semantic search
+    "sentence-transformers>=3.0",
+
+    # Filesystem event monitoring
+    "watchdog>=4.0",
+]
+
+# ── UI Automation (for input control tools) ───────────────────────────────────
+ui = [
+    "pyautogui>=0.9",
+    "Pillow>=10.0",
+]
+
+# ── OCR (for screenshot text extraction) ──────────────────────────────────────
+ocr = [
+    "pytesseract>=0.3",
+    "Pillow>=10.0",
+]
+
+# ── Browser Automation (for full browser control) ─────────────────────────────
+browser = [
+    "playwright>=1.44",
+    # After install: playwright install chromium
+]
+
+# Desktop tray, notifications and local visual interfaces (Windows-oriented).
+desktop = [
+    "keyboard>=0.13",
+    "plyer>=2.1",
+    "pystray>=0.19",
+    "pywebview>=5.0",
+    "win10toast>=0.9",
+    "pywin32>=306; platform_system == 'Windows'",
+]
+
+# Optional sales report generation and local computer vision.
+sales = ["reportlab>=4.0"]
+vision = ["numpy>=1.26", "opencv-python>=4.9"]
+
+# ── Development ────────────────────────────────────────────────────────────────
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "black>=24.0",
+]
+
+# ── Full install ───────────────────────────────────────────────────────────────
+all = [
+    "orion-agi[recommended,ui,ocr,browser,desktop,sales,vision]",
+]
+
+[project.scripts]
+orion = "main:bootstrap"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "api*", "autonomy*", "coding*", "config*", "connectors*", "core*",
+    "desktop_app*", "executor*", "games*", "learning*", "memory*",
+    "observer*", "planner*", "sales*", "security*", "tools*", "utils*",
+    "vision*", "voice*",
+]
+exclude = ["tests*", "data*", "logs*", "build*", "dist*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
