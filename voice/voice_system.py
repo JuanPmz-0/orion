@@ -431,9 +431,12 @@ class STTEngine:
                 flac = Path(flac_tmp).read_bytes()
                 lang_map = {"pt": "pt-BR", "en": "en-US", "es": "es-ES"}
                 lang = lang_map.get(self.cfg.language, "pt-BR")
+                api_key = os.environ.get("GOOGLE_SPEECH_API_KEY", "")
+                if not api_key:
+                    return None
                 url = (
                     f"https://www.google.com/speech-api/v2/recognize"
-                    f"?output=json&lang={lang}&key=AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw"
+                    f"?output=json&lang={lang}&key={api_key}"
                 )
                 req = urllib.request.Request(
                     url,
